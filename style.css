@@ -1,0 +1,117 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", "Segoe UI", Tahoma, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #f8fbff, #e8f0fe, #ffeefc); /* light glowing gradient */
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 15px;
+  color: #2d3436; /* dark text for contrast */
+}
+
+/* ===== Container ===== */
+.container {
+  width: 100%;
+  max-width: 950px;
+  backdrop-filter: blur(18px);
+}
+
+/* ===== Header ===== */
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.header h1 {
+  font-size: 2.6rem;
+  background: linear-gradient(90deg, #007bff, #ff6ec7, #00c6a0); /* bright pastel gradient */
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(0, 200, 255, 0.25);
+}
+
+.header p {
+  font-size: 1rem;
+  color: #333; /* darker for readability */
+  margin-top: 8px;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+/* ===== Card Base ===== */
+.main-card {
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(0, 150, 255, 0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.main-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 28px rgba(255, 105, 180, 0.3);
+}
+
+/* ===== Upload Section ===== */
+.upload-area {
+  border: 2px dashed #6c5ce7;
+  border-radius: 16px;
+  text-align: center;
+  padding: 45px 25px;
+  background: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #2d3436; /* dark font */
+}
+
+.upload-area:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #ff6ec7;
+  box-shadow: 0 0 15px rgba(255, 105, 180, 0.25);
+}
+
+/* ===== Buttons ===== */
+.summarize-btn,
+.action-btn {
+  background: linear-gradient(90deg, #6c5ce7, #00c6ff, #ff6ec7);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 12px rgba(0, 150, 255, 0.35);
+}
+
+.summarize-btn:hover,
+.action-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+}
+
+/* ===== Results Section ===== */
+.results-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2d3436;
+  margin-bottom: 12px;
+  text-shadow: 0 0 6px rgba(0, 200, 255, 0.2);
+}
+
+.summary-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+  padding: 18px;
+  line-height: 1.6;
+  font-size: 1rem;
+  color: #2d3436;
+  box-shadow: inset 0 0 10px rgba(0, 150, 255, 0.2);
+}

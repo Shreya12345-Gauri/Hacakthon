@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocSummarize AI — Offline Summarizer</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Vendor libs for local extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+
+    <!-- Favicon (optional aesthetic touch) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>"/>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Top Bar -->
+      <header class="header" role="banner" aria-label="App Header">
+        <h1 aria-label="DocSummarize AI">
+          <span style="font-size:1.4rem">🧠</span> DocSummarize AI
+        </h1>
+        <p>Beautiful, offline document summarization — no API required</p>
+
+        <div style="margin-top:12px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    
+         
+          <!-- Keyboard hint -->
+          <span style="font-size:.9rem; opacity:.8;" aria-hidden="true">
+            ⌨ Tip: <kbd>Ctrl/Cmd + O</kbd> open • <kbd>Ctrl/Cmd + Enter</kbd> summarize
+          </span>
+        </div>
+      </header>
+
+      <main class="main-card" role="main">
+        <!-- Two-column responsive layout -->
+        <section style="display:grid; grid-template-columns: 1.1fr .9fr; gap:22px;">
+          <!-- Upload Section -->
+          <div class="upload-section">
+            <div class="upload-area" id="uploadArea" role="button" tabindex="0" aria-label="Drop or select a document">
+              <div class="upload-icon">📄</div>
+              <h3 class="upload-title">Drop your document here</h3>
+              <p class="upload-subtitle">or click to browse files</p>
+              <p class="upload-formats">Supports PDF and DOCX</p>
+              <input type="file" id="fileInput" accept=".pdf,.docx" style="display:none" />
+            </div>
+
+            <!-- File Info -->
+            <div id="fileInfo" class="file-info" style="display:none" aria-live="polite">
+              <div class="file-card">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span class="file-icon">📎</span>
+                  <div class="file-details">
+                    <div class="file-name" id="fileName">—</div>
+                    <div class="file-size" id="fileSize">—</div>
+                  </div>
+                </div>
+                <button class="remove-file" id="removeFile" type="button" aria-label="Remove selected file">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Options & Stats -->
+          <aside aria-label="Summary Options and Stats" style="display:flex; flex-direction:column; gap:18px;">
+            <!-- Summary Options -->
+            <div class="summary-card" role="group" aria-label="Summary Options" style="padding:16px;">
+              <h4 style="margin-bottom:10px;">⚙ Summary Options</h4>
+              <div style="display:grid; grid-template-columns:1fr; gap:12px;">
+                <label style="display:flex; flex-direction:column; gap:6px;">
+                  <span>Summary length</span>
+                  <select id="summaryLengthSelect" class="action-btn" style="background:transparent; color:#333;">
+                    <option value="short">Short (2–3 sentences)</option>
+                    <option value="medium" selected>Medium (1 paragraph)</option>
+                    <option value="long">Long (2–3 paragraphs)</option>
+                  </select>
+                </label>
+
+                <label style="display:flex; align-items:center; gap:8px; font-size:.95rem;">
+                  <input type="checkbox" id="keepOrder" />
+                  Prefer original sentence order
+                </label>
+
+                <label style="display:flex; align-items:center; gap:8px; font-size:.95rem;">
+                  <input type="checkbox" id="cleanOcr" />
+                  Clean up OCR artifacts (experimental)
+                </label>
+              </div>
+              <p style="font-size:.85rem; opacity:.75; margin-top:8px;">
+                These controls are optional—your offline summarizer still works if you leave them as-is.
+              </p>
+            </div>
+
+            <!-- Document Stats -->
+            <div class="summary-card" role="group" aria-label="Document Stats" style="padding:16px;">
+              <h4 style="margin-bottom:10px;">📊 Document Stats</h4>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; text-align:center;">
+                <div>
+                  <div style="font-weight:700;" id="pagesCount">—</div>
+                  <div style="font-size:.85rem; opacity:.7;">Pages</div>
+                </div>
+                <div>
+                  <div style="font-weight:700;" id="wordsCount">—</div>
+                  <div style="font-size:.85rem; opacity:.7;">Words</div>
+                </div>
+                <div>
+                  <div style="font-weight:700;" id="readTime">—</div>
+                  <div style="font-size:.85rem; opacity:.7;">Est. Read Time</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Action Button -->
+        <div class="action-section">
+          <button id="summarizeBtn" class="summarize-btn" disabled>
+            <span class="btn-text">✨ Summarize Document</span>
+            <span class="btn-loader" style="display:none">⏳ Processing…</span>
+          </button>
+        </div>
+
+        <!-- Results -->
+        <section id="resultsSection" class="results-section" style="display:none">
+          <h3 class="results-title">📋 Document Summary</h3>
+          <div class="summary-card">
+            <div id="summaryContent" class="summary-content"></div>
+            <div class="summary-actions">
+              <button id="copyBtn" class="action-btn" type="button">📋 Copy</button>
+              <button id="downloadBtn" class="action-btn" type="button">💾 Download</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Help / How it works -->
+        <section style="margin-top:20px;">
+          <details class="summary-card" style="padding:16px;">
+            <summary style="cursor:pointer; font-weight:600;">💡 How it works (offline)</summary>
+            <div style="margin-top:10px; line-height:1.6; font-size:.95rem;">
+              <p>• <strong>PDF/DOCX text extraction</strong> happens in your browser using <em>pdf.js</em> and <em>mammoth.js</em>.</p>
+              <p>• The <strong>summarizer is extractive</strong>: it scores sentences by word frequency and picks the strongest ones.</p>
+              <p>• No data leaves your device. Perfect for demos, hackathons, and privacy-first workflows.</p>
+            </div>
+          </details>
+        </section>
+
+        <!-- Status Messages -->
+        <div id="statusMessage" class="status-message" style="display:none" role="status" aria-live="polite"></div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer" role="contentinfo">
+        <p>© 2025 DocuSummarize AI — Offline Edition</p>
+      </footer>
+    </div>
+
+    <!-- Your enhanced offline logic -->
+    <script src="script.js" defer></script>
+
+    <!-- Tiny UI helpers: theme toggle + stat hooks (non-invasive, optional) -->
+    <script>
+      // Theme toggle: adds/removes data-theme on <html>
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const current = root.getAttribute("data-theme") || "light";
+          const next = current === "light" ? "dark" : "light";
+          root.setAttribute("data-theme", next);
+          themeBtn.setAttribute("aria-pressed", String(next === "dark"));
+        });
+      }
+
+      // Optional hooks: If your script.js later wants to read these controls,
+      // they’re here with stable IDs. It’s safe to ignore them for now.
+      // - #summaryLengthSelect, #keepOrder, #cleanOcr
+      // - Stats placeholders: #pagesCount, #wordsCount, #readTime
+      // You can populate stats from script.js after extraction like:
+      // document.getElementById('wordsCount').textContent = computedWordCount;
+    </script>
+  </body>
+</html>
